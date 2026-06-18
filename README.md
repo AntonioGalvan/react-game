@@ -1,73 +1,70 @@
-# React + TypeScript + Vite
+# 🏭 Factory Forge — aprende el patrón *Factory Method*
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Mini juego 2D en **React + TypeScript** pensado para enseñar el patrón de diseño
+**Factory Method**. Caminas con un mago; al llegar al **centro** de la pantalla
+se invoca un enemigo (creado por una *fábrica*) que ataca continuamente.
 
-Currently, two official plugins are available:
+- **Fácil** → una fábrica que crea **siempre el mismo** enemigo.
+- **Difícil** → una fábrica que crea un enemigo **aleatorio**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Todos los recursos visuales son **emoji + CSS**, así que no hay imágenes con
+derechos de autor.
 
-## React Compiler
+## 🚀 Cómo ejecutar (usa **pnpm**)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install      # instalar dependencias
+pnpm dev          # servidor de desarrollo (Vite)
+pnpm build        # compilar para producción
+pnpm preview      # previsualizar el build
+pnpm lint         # ESLint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🎮 Controles
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- `←` `→` o `A` `D` — caminar
+- `P` o `Esc` — pausar / reanudar
+- Menú inicial — elegir dificultad y empezar
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🧠 ¿Dónde está el patrón? (la "zona de los alumnos")
+
+Todo el patrón está **aislado** en un único archivo:
+
+```
+src/game/factory.ts
+```
+
+Ahí viven las cuatro piezas del Factory Method:
+
+| Pieza | En el código |
+| --- | --- |
+| **Product** | `interface Enemy` |
+| **Concrete Products** | `Slime`, `Bat`, `Ghost`, `Dragon` |
+| **Creator** (factory method) | `abstract class EnemyFactory` → `createEnemy()` |
+| **Concrete Creators** | `EasyEnemyFactory`, `HardEnemyFactory` |
+
+El juego (`src/game/Game.tsx`) **nunca** usa `new` para crear enemigos; solo
+pide uno a la fábrica:
+
+```ts
+const factory = getEnemyFactory(difficulty) // elige la fábrica concreta
+const enemy = factory.spawn()               // factory method en acción
+```
+
+### ✏️ Ejercicio sugerido
+
+Crea un enemigo nuevo (por ejemplo `Wizard`) en `src/game/factory.ts` y añádelo
+al `roster` de `HardEnemyFactory`. Si el patrón está bien aplicado, **no harás
+falta tocar `Game.tsx`** para que el nuevo enemigo aparezca en el juego.
+
+## 🗂️ Estructura
+
+```
+src/
+├── App.tsx            # solo monta el juego
+├── index.css          # estilos globales
+└── game/
+    ├── factory.ts     # ⭐ PATRÓN FACTORY METHOD (trabajen aquí)
+    ├── Game.tsx       # bucle del juego, entrada y render
+    └── game.css       # estilos del juego
 ```
